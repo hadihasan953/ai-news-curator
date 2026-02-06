@@ -1,9 +1,31 @@
 import { fetchRssArticles } from "./rssService.js";
-import { summarizeText } from "./openaiService.js";
 import { getActiveRssSources } from "../config/rssSources.js";
 import { settings } from "../config/settings.js";
 import { filterArticlesByKeywords } from "./filterService.js";
 import { groupArticlesByCategory } from "./topicCategorizationService.js";
+import { removeDuplicates, markAsSent } from "./duplicateTracker.js";
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const CATEGORIES_FILE = path.join(__dirname, "../../data/categories.json");
+
+// Load enabled categories from JSON
+function getEnabledCategories() {
+    try {
+        if (fs.existsSync(CATEGORIES_FILE)) {
+            const data = fs.readFileSync(CATEGORIES_FILE, "utf-8");
+            return JSON.parse(data).enabledCategories;
+        }
+    } catch (err) {
+        console.log("⚠️ Could not load categories, using defaults");
+    }
+    return Object.keys(settings.enabledCategories).filter(
+        cat => settings.enabledCategories[cat]
+    );
+}
 
 export async function buildBriefing() {
     const rssSources = getActiveRssSources(settings);
@@ -45,6 +67,17 @@ export async function buildBriefing() {
         }
     }
 
+    // Remove duplicate articles
+    allArticles = removeDuplicates(allArticles);
+
+    // Filter by article age (only last 24 hours)
+    const cutoffTime = Date.now() - (settings.maxArticleAgeHours * 60 * 60 * 1000);
+    allArticles = allArticles.filter(article => {
+        const pubDate = article.pubDate ? new Date(article.pubDate).getTime() : Date.now();
+        return pubDate >= cutoffTime;
+    });
+    console.log(`📅 Filtered to ${allArticles.length} articles from last ${settings.maxArticleAgeHours} hours`);
+
     // Group articles by category
     const categorizedArticles = groupArticlesByCategory(allArticles);
 
@@ -63,9 +96,12 @@ export async function buildBriefing() {
 
     let articleCount = 0;
 
+    // Get enabled categories from JSON file
+    const enabledCategories = getEnabledCategories();
+
     // Show categories (limited by maxCategoriesPerEmail)
     const categoriesToShow = Object.entries(categorizedArticles)
-        .filter(([category]) => settings.enabledCategories[category] !== false)
+        .filter(([category]) => enabledCategories.includes(category))
         .sort((a, b) => b[1].length - a[1].length)
         .slice(0, settings.maxCategoriesPerEmail);
 
@@ -78,8 +114,8 @@ export async function buildBriefing() {
         </div>
         `;
 
-        // Show up to 10 articles per category
-        for (const article of articles.slice(0, 10)) {
+        // Show articles per category (limited by maxArticlesPerCategory)
+        for (const article of articles.slice(0, settings.maxArticlesPerCategory)) {
             briefing += `
             <div style="margin: 20px 0; padding: 15px; background: #f9f9f9; border-left: 4px solid #667eea; border-radius: 5px;">
                 <h3 style="margin: 0 0 10px 0; color: #333;">${article.title}</h3>
@@ -99,5 +135,10 @@ export async function buildBriefing() {
     `;
 
     console.log(`📊 Total articles in briefing: ${articleCount}`);
+
+    // Mark all articles as sent to prevent duplicates next time
+    const allSentArticles = categoriesToShow.flatMap(([_, articles]) => articles);
+    markAsSent(allSentArticles);
+
     return briefing;
 }

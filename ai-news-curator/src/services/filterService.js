@@ -11,8 +11,19 @@ export function matchesKeywordFilter(article) {
         return true;
     }
 
+    // If using category-based filtering, skip this filter
+    // (categorization happens later in the pipeline)
+    if (settings.keywordFilter.categories) {
+        return true;
+    }
+
     const keywords = settings.keywordFilter.keywords;
     const caseSensitive = settings.keywordFilter.caseSensitive;
+
+    // Check if keywords exist (backward compatibility)
+    if (!keywords || !Array.isArray(keywords)) {
+        return true;
+    }
 
     // Combine all searchable text
     const searchText = [
@@ -39,6 +50,12 @@ export function matchesKeywordFilter(article) {
  */
 export function filterArticlesByKeywords(articles) {
     if (!settings.keywordFilter.enabled) {
+        return articles;
+    }
+
+    // If using category-based filtering, skip this filter
+    if (settings.keywordFilter.categories) {
+        console.log(`ℹ️ Using category-based filtering, skipping keyword pre-filter`);
         return articles;
     }
 

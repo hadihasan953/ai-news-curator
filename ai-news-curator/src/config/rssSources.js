@@ -30,25 +30,34 @@ export const categorizedSources = {
 };
 
 export const allRssSources = {
-    bbc: "https://feeds.bbci.co.uk/news/rss.xml",
-    bbcWorld: "https://feeds.bbci.co.uk/news/world/rss.xml",
-    bbcBusiness: "https://feeds.bbci.co.uk/news/business/rss.xml",
-    cnn: "http://rss.cnn.com/rss/cnn_topstories.rss",
-    foxNews: "https://moxie.foxnews.com/google-publisher/latest.xml",
-    techcrunch: "https://techcrunch.com/feed/",
-    theVerge: "https://www.theverge.com/rss/index.xml",
-    npr: "https://feeds.npr.org/1001/rss.xml",
-    cbsNews: "https://www.cbsnews.com/latest/rss/main",
-    guardian: "https://www.theguardian.com/world/rss",
-    nyPost: "https://nypost.com/feed/",
-    alSumaria: "https://www.alsumaria.tv/Rss/News",
-    bbcArabic: "https://feeds.bbci.co.uk/arabic/rss.xml",
-    nna: "https://nna-leb.gov.lb/ar/rss",
-    cnnArabic: "https://arabic.cnn.com/rss"
+    bbc: { url: "https://feeds.bbci.co.uk/news/rss.xml", priority: "high" },
+    bbcWorld: { url: "https://feeds.bbci.co.uk/news/world/rss.xml", priority: "high" },
+    bbcBusiness: { url: "https://feeds.bbci.co.uk/news/business/rss.xml", priority: "high" },
+    cnn: { url: "http://rss.cnn.com/rss/cnn_topstories.rss", priority: "high" },
+    foxNews: { url: "https://moxie.foxnews.com/google-publisher/latest.xml", priority: "high" },
+    techcrunch: { url: "https://techcrunch.com/feed/", priority: "medium" },
+    theVerge: { url: "https://www.theverge.com/rss/index.xml", priority: "medium" },
+    npr: { url: "https://feeds.npr.org/1001/rss.xml", priority: "high" },
+    cbsNews: { url: "https://www.cbsnews.com/latest/rss/main", priority: "high" },
+    guardian: { url: "https://www.theguardian.com/world/rss", priority: "high" },
+    nyPost: { url: "https://nypost.com/feed/", priority: "medium" },
+    alSumaria: { url: "https://www.alsumaria.tv/Rss/News", priority: "medium" },
+    bbcArabic: { url: "https://feeds.bbci.co.uk/arabic/rss.xml", priority: "high" },
+    nna: { url: "https://nna-leb.gov.lb/ar/rss", priority: "low" },
+    cnnArabic: { url: "https://arabic.cnn.com/rss", priority: "high" },
+    bbcSportFootball: { url: "http://newsrss.bbc.co.uk/rss/sportonline_uk_edition/football/rss.xml", priority: "medium" },
+    guardianFootball: { url: "https://www.theguardian.com/football/rss", priority: "high" },
+    skyFootball: { url: "https://www.skysports.com/rss/12040", priority: "medium" }
 };
 
 export function getActiveRssSources(settings) {
-    return Object.entries(allRssSources)
-        .filter(([key]) => settings.sources[key])
-        .map(([, url]) => url);
+    let sources = Object.entries(allRssSources)
+        .filter(([key]) => settings.sources[key]);
+
+    // Filter by priority if enabled
+    if (settings.onlyHighPrioritySources) {
+        sources = sources.filter(([, source]) => source.priority === "high");
+    }
+
+    return sources.map(([, source]) => source.url);
 }

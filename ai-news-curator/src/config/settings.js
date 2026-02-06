@@ -1,8 +1,11 @@
 export const settings = {
     notificationsEnabled: true,
-    perspectiveMode: false, // Disable left/center/right layout - just show simple news list
-    enableSummarization: false, // Set to true to use AI summarization (requires API credits)
-    maxCategoriesPerEmail: 50, // Show ALL categories that have stories (no limit)
+    perspectiveMode: false,
+    enableSummarization: false,
+    maxCategoriesPerEmail: 50,
+    maxArticlesPerCategory: 5,
+    maxArticleAgeHours: 24,
+    onlyHighPrioritySources: false,
     enabledCategories: {
         "🤖 AI & Technology": true,
         "🏛️ Politics & Trump": true,
@@ -11,14 +14,24 @@ export const settings = {
         "⚖️ Crime & Justice": true,
         "🏥 Health & Science": true,
         "🌦️ Climate & Environment": true,
-        "⚽ Sports": false, // Disabled - won't appear in emails
-        "🎬 Entertainment": false, // Disabled - won't appear in emails
+        "⚽ Sports": true,
+        "🎬 Entertainment": false,
         "📰 Other News": true
     },
     keywordFilter: {
-        enabled: false, // Set to true to filter by keywords
-        keywords: ["AI", "artificial intelligence", "machine learning", "ChatGPT", "OpenAI"], // Add your keywords here
-        caseSensitive: false // Case insensitive matching
+        enabled: true, // Set true to enable category-based filtering
+        categories: {
+            "🤖 AI & Technology": ["AI", "artificial intelligence", "machine learning", "ChatGPT", "OpenAI"],
+            "🏛️ Politics & Trump": ["Trump", "Biden", "election", "senate", "government"],
+            "💰 Economy & Markets": ["stock", "market", "inflation", "crypto", "economy"],
+            "🌍 World News": ["world", "international", "UN", "diplomacy", "global"],
+            "⚖️ Crime & Justice": ["crime", "arrest", "trial", "law", "police", "court"],
+            "🏥 Health & Science": ["vaccine", "COVID", "study", "research", "hospital", "doctor"],
+            "🌦️ Climate & Environment": ["climate", "environment", "flood", "storm", "temperature"],
+            "⚽ Sports": ["football", "soccer", "goal", "match", "transfer", "player", "league", "club"],
+            "📰 Other News": []
+        },
+        caseSensitive: false
     },
     sources: {
         bbc: true,
@@ -35,6 +48,9 @@ export const settings = {
         alSumaria: true,
         bbcArabic: true,
         nna: true,
-        cnnArabic: true
+        cnnArabic: true,
+        bbcSportFootball: true,
+        guardianFootball: true,
+        skyFootball: true
     }
 };
